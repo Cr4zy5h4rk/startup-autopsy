@@ -51,14 +51,17 @@ export type Database = {
           amount_raised: number | null
           closed_year: number
           country: string
+          country_code: string | null
           created_at: string | null
           founded_year: number
           id: string
           investors: string | null
           is_published: boolean | null
           key_lessons: string | null
+          lessons_rating: number | null
           logo_url: string | null
           name: string
+          primary_cause: string | null
           sector: Database["public"]["Enums"]["sector_type"]
           slug: string
           story: string | null
@@ -69,14 +72,17 @@ export type Database = {
           amount_raised?: number | null
           closed_year: number
           country: string
+          country_code?: string | null
           created_at?: string | null
           founded_year: number
           id?: string
           investors?: string | null
           is_published?: boolean | null
           key_lessons?: string | null
+          lessons_rating?: number | null
           logo_url?: string | null
           name: string
+          primary_cause?: string | null
           sector: Database["public"]["Enums"]["sector_type"]
           slug: string
           story?: string | null
@@ -87,14 +93,17 @@ export type Database = {
           amount_raised?: number | null
           closed_year?: number
           country?: string
+          country_code?: string | null
           created_at?: string | null
           founded_year?: number
           id?: string
           investors?: string | null
           is_published?: boolean | null
           key_lessons?: string | null
+          lessons_rating?: number | null
           logo_url?: string | null
           name?: string
+          primary_cause?: string | null
           sector?: Database["public"]["Enums"]["sector_type"]
           slug?: string
           story?: string | null
@@ -153,6 +162,8 @@ export type Database = {
         | "EdTech"
         | "Crypto"
         | "Other"
+        | "Streaming"
+        | "Social"
       severity_type: "Critical" | "Major" | "Contributing"
     }
     CompositeTypes: {
@@ -291,6 +302,8 @@ export const Constants = {
         "EdTech",
         "Crypto",
         "Other",
+        "Streaming",
+        "Social",
       ],
       severity_type: ["Critical", "Major", "Contributing"],
     },

@@ -5,16 +5,18 @@ import { Search, Star } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import FilterBar from '@/components/FilterBar';
 import SectorTag from '@/components/SectorTag';
-import { startups, formatAmount, getCountryFlag } from '@/data/startups';
+import { formatAmount, getCountryFlag } from '@/data/startups';
+import { useStartups } from '@/hooks/use-startups';
 
 const Browse = () => {
+  const { data: startups = [], isLoading } = useStartups();
   const [search, setSearch] = useState('');
   const [sectorFilter, setSectorFilter] = useState('all');
   const [causeFilter, setCauseFilter] = useState('all');
   const [sortBy, setSortBy] = useState('recent');
 
   const filtered = useMemo(() => {
-    let result = startups.filter(s => s.is_published);
+    let result = [...startups];
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(s => s.name.toLowerCase().includes(q));
@@ -28,7 +30,7 @@ const Browse = () => {
       default: result.sort((a, b) => b.closed_year - a.closed_year);
     }
     return result;
-  }, [search, sectorFilter, causeFilter, sortBy]);
+  }, [startups, search, sectorFilter, causeFilter, sortBy]);
 
   return (
     <div className="container mx-auto px-4 py-10">
@@ -42,36 +44,21 @@ const Browse = () => {
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search startups..."
-            className="h-10 border-border bg-card pl-10 font-mono text-sm"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
+          <Input placeholder="Search startups..." className="h-10 border-border bg-card pl-10 font-mono text-sm" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <FilterBar
-          sectorFilter={sectorFilter}
-          setSectorFilter={setSectorFilter}
-          causeFilter={causeFilter}
-          setCauseFilter={setCauseFilter}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-        />
+        <FilterBar sectorFilter={sectorFilter} setSectorFilter={setSectorFilter} causeFilter={causeFilter} setCauseFilter={setCauseFilter} sortBy={sortBy} setSortBy={setSortBy} />
       </div>
 
       <p className="mt-4 font-mono text-xs text-muted-foreground">
-        {filtered.length} result{filtered.length !== 1 ? 's' : ''}
+        {isLoading ? 'Loading...' : `${filtered.length} result${filtered.length !== 1 ? 's' : ''}`}
       </p>
 
-      {/* Table */}
       <div className="mt-6 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
               {['Name', 'Sector', 'Country', 'Year', 'Raised', 'Primary Cause', 'Rating'].map(h => (
-                <th key={h} className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {h}
-                </th>
+                <th key={h} className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{h}</th>
               ))}
             </tr>
           </thead>
@@ -79,9 +66,7 @@ const Browse = () => {
             {filtered.map(s => (
               <tr key={s.id} className="border-b border-border transition-colors hover:bg-card">
                 <td className="px-4 py-3">
-                  <Link to={`/startup/${s.slug}`} className="font-serif font-semibold transition-colors hover:text-primary">
-                    {s.name}
-                  </Link>
+                  <Link to={`/startup/${s.slug}`} className="font-serif font-semibold transition-colors hover:text-primary">{s.name}</Link>
                 </td>
                 <td className="px-4 py-3"><SectorTag sector={s.sector} /></td>
                 <td className="px-4 py-3 font-mono text-sm">{getCountryFlag(s.country_code)}</td>
@@ -101,7 +86,7 @@ const Browse = () => {
         </table>
       </div>
 
-      {filtered.length === 0 && (
+      {!isLoading && filtered.length === 0 && (
         <div className="py-20 text-center">
           <p className="font-serif text-xl text-muted-foreground">No results found.</p>
         </div>

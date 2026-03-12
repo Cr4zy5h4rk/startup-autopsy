@@ -1,7 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Copy, Clock, Users, DollarSign, Building } from 'lucide-react';
-import { startups, formatAmount, getCountryFlag } from '@/data/startups';
+import { formatAmount, getCountryFlag } from '@/data/startups';
+import { useStartupBySlug, useStartups } from '@/hooks/use-startups';
 import SectorTag from '@/components/SectorTag';
 import SeverityBadge from '@/components/SeverityBadge';
 import StartupTimeline from '@/components/StartupTimeline';
@@ -11,7 +12,16 @@ import { toast } from 'sonner';
 
 const StartupDetail = () => {
   const { slug } = useParams();
-  const startup = startups.find(s => s.slug === slug);
+  const { data: startup, isLoading } = useStartupBySlug(slug);
+  const { data: allStartups = [] } = useStartups();
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="font-mono text-sm text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
 
   if (!startup) {
     return (
@@ -26,7 +36,7 @@ const StartupDetail = () => {
     );
   }
 
-  const related = startups.filter(s => s.id !== startup.id && s.sector === startup.sector);
+  const related = allStartups.filter(s => s.id !== startup.id && s.sector === startup.sector);
 
   const copyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -41,18 +51,11 @@ const StartupDetail = () => {
   ];
 
   return (
-    <motion.div
-      className="container mx-auto max-w-4xl px-4 py-10"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      {/* Back */}
+    <motion.div className="container mx-auto max-w-4xl px-4 py-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
       <Link to="/" className="mb-8 inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Back
       </Link>
 
-      {/* Header */}
       <div className="mb-8 flex items-start justify-between">
         <div>
           <div className="mb-3 flex items-center gap-3">
@@ -73,7 +76,6 @@ const StartupDetail = () => {
         </Button>
       </div>
 
-      {/* Stats */}
       <div className="mb-12 grid grid-cols-2 gap-4 md:grid-cols-4">
         {stats.map(stat => (
           <div key={stat.label} className="rounded-lg border border-border bg-card p-4">
@@ -84,17 +86,13 @@ const StartupDetail = () => {
         ))}
       </div>
 
-      {/* The Story */}
       <section className="mb-12">
         <h2 className="mb-4 font-serif text-2xl font-bold">The Story</h2>
         {startup.story.split('\n\n').map((para, i) => (
-          <p key={i} className="mb-4 text-sm leading-relaxed text-secondary-foreground/80">
-            {para}
-          </p>
+          <p key={i} className="mb-4 text-sm leading-relaxed text-secondary-foreground/80">{para}</p>
         ))}
       </section>
 
-      {/* Failure Reasons */}
       <section className="mb-12">
         <h2 className="mb-4 font-serif text-2xl font-bold">Real Reasons They Failed</h2>
         <div className="space-y-4">
@@ -110,7 +108,6 @@ const StartupDetail = () => {
         </div>
       </section>
 
-      {/* Key Lessons */}
       <section className="mb-12">
         <h2 className="mb-4 font-serif text-2xl font-bold">Key Lessons</h2>
         <div className="space-y-3">
@@ -123,13 +120,11 @@ const StartupDetail = () => {
         </div>
       </section>
 
-      {/* Timeline */}
       <section className="mb-12">
         <h2 className="mb-6 font-serif text-2xl font-bold">Timeline</h2>
         <StartupTimeline events={startup.timeline} />
       </section>
 
-      {/* Related */}
       {related.length > 0 && (
         <section className="mb-12">
           <h2 className="mb-6 font-serif text-2xl font-bold">Related Failures</h2>
