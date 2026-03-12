@@ -162,6 +162,8 @@ export type Database = {
         | "EdTech"
         | "Crypto"
         | "Other"
+        | "Streaming"
+        | "Social"
       severity_type: "Critical" | "Major" | "Contributing"
     }
     CompositeTypes: {
@@ -300,6 +302,8 @@ export const Constants = {
         "EdTech",
         "Crypto",
         "Other",
+        "Streaming",
+        "Social",
       ],
       severity_type: ["Critical", "Major", "Contributing"],
     },
